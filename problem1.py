@@ -35,11 +35,11 @@ def remove_duplicates(items):
     """
     Remove duplicate items from a list while preserving order.
     """
-    result = []
+    unique_items = []
     for item in items:
-        if item not in result:
-            result.append(item)
-    return result
+        if item not in unique_items:
+            unique_items.append(item)
+    return unique_items
 
 
 def merge_lists(list1, list2):

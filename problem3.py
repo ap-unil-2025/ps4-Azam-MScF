@@ -12,78 +12,78 @@ def create_contact(name, phone, email=""):
     return {"name": name, "phone": phone, "email": email}
 
 
-def add_contact(contacts, name, phone, email=""):
+def add_contact(contact_list, name, phone, email=""):
     """
     Add a new contact to the contacts list.
     """
-    contact = create_contact(name, phone, email)
-    contacts.append(contact)
-    return contact
+    new_contact = create_contact(name, phone, email)
+    contact_list.append(new_contact)
+    return new_contact
 
 
-def find_contact_by_name(contacts, name):
+def find_contact_by_name(contact_list, name):
     """
     Find a contact by name (case-insensitive).
     """
     target = name.lower()
-    for contact in contacts:
-        if contact.get("name", "").lower() == target:
-            return contact
+    for c in contact_list:
+        if c.get("name", "").lower() == target:
+            return c
     return None
 
 
-def search_contacts(contacts, search_term):
+def search_contacts(contact_list, search_term):
     """
     Search for contacts by name or phone (partial match, case-insensitive).
     """
     term = str(search_term).lower()
-    results = []
-    for c in contacts:
+    search_results = []
+    for c in contact_list:
         name_match = term in c.get("name", "").lower()
         phone_match = term in c.get("phone", "").lower()
         if name_match or phone_match:
-            results.append(c)
-    return results
+            search_results.append(c)
+    return search_results
 
 
-def delete_contact(contacts, name):
+def delete_contact(contact_list, name):
     """
     Delete a contact by name (case-insensitive).
     """
     target = name.lower()
-    for idx, c in enumerate(contacts):
+    for idx, c in enumerate(contact_list):
         if c.get("name", "").lower() == target:
-            contacts.pop(idx)
+            contact_list.pop(idx)
             return True
     return False
 
 
-def count_contacts_with_email(contacts):
+def count_contacts_with_email(contact_list):
     """
     Count how many contacts have an email address (non-empty).
     """
-    return sum(1 for c in contacts if c.get("email", "").strip() != "")
+    return sum(1 for c in contact_list if c.get("email", "").strip() != "")
 
 
-def get_all_phone_numbers(contacts):
+def get_all_phone_numbers(contact_list):
     """
     Extract all phone numbers from contacts (preserve order).
     """
-    return [c.get("phone", "") for c in contacts]
+    return [c.get("phone", "") for c in contact_list]
 
 
-def sort_contacts_by_name(contacts):
+def sort_contacts_by_name(contact_list):
     """
     Return a new list of contacts sorted alphabetically by name.
     """
-    return sorted(contacts, key=lambda c: c.get("name", "").casefold())
+    return sorted(contact_list, key=lambda c: c.get("name", "").casefold())
 
 
-def contact_exists(contacts, name):
+def contact_exists(contact_list, name):
     """
     Check if a contact with the given name exists.
     """
-    return find_contact_by_name(contacts, name) is not None
+    return find_contact_by_name(contact_list, name) is not None
 
 
 # Test cases

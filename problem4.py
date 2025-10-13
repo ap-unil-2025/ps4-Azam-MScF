@@ -4,6 +4,7 @@ Learn to use Python modules (imports) and save data to files using JSON.
 """
 
 import json
+import os
 # Note: json is a built-in Python module for working with JSON data
 
 
@@ -15,8 +16,9 @@ def save_to_json(data, filename):
         with open(filename, 'w', encoding='utf-8') as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
         return True
-    except Exception:
+    except (IOError, json.JSONDecodeError):
         return False
+
 
 
 def load_from_json(filename):
@@ -26,8 +28,9 @@ def load_from_json(filename):
     try:
         with open(filename, 'r', encoding='utf-8') as f:
             return json.load(f)
-    except Exception:
+    except (IOError, json.JSONDecodeError):
         return None
+
 
 
 def save_contacts_to_file(contacts, filename="contacts.json"):
@@ -68,9 +71,7 @@ def get_file_stats(filename):
     """
     Get statistics about a JSON file.
     """
-    import os
-
-    stats = {
+    file_stats = {
         'exists': False,
         'type': 'other',
         'count': 0,
@@ -78,26 +79,26 @@ def get_file_stats(filename):
     }
 
     if not os.path.exists(filename):
-        return stats
+        return file_stats
 
-    stats['exists'] = True
+    file_stats['exists'] = True
     try:
-        stats['size_bytes'] = os.path.getsize(filename)
-    except Exception:
-        stats['size_bytes'] = 0
+        file_stats['size_bytes'] = os.path.getsize(filename)
+    except OSError:
+        file_stats['size_bytes'] = 0
 
     data = load_from_json(filename)
     if isinstance(data, list):
-        stats['type'] = 'list'
-        stats['count'] = len(data)
+        file_stats['type'] = 'list'
+        file_stats['count'] = len(data)
     elif isinstance(data, dict):
-        stats['type'] = 'dict'
-        stats['count'] = len(data.keys())
+        file_stats['type'] = 'dict'
+        file_stats['count'] = len(data.keys())
     else:
-        stats['type'] = 'other'
-        stats['count'] = 0
+        file_stats['type'] = 'other'
+        file_stats['count'] = 0
 
-    return stats
+    return file_stats
 
 
 def merge_json_files(file1, file2, output_file):
@@ -111,8 +112,8 @@ def merge_json_files(file1, file2, output_file):
     if not isinstance(data1, list) or not isinstance(data2, list):
         return False
 
-    merged = data1 + data2
-    return save_to_json(merged, output_file)
+    merged_list = data1 + data2
+    return save_to_json(merged_list, output_file)
 
 
 def search_json_file(filename, key, value):
@@ -122,11 +123,11 @@ def search_json_file(filename, key, value):
     data = load_from_json(filename)
     if not isinstance(data, list):
         return []
-    results = []
+    search_results = []
     for item in data:
         if isinstance(item, dict) and item.get(key) == value:
-            results.append(item)
-    return results
+            search_results.append(item)
+    return search_results
 
 
 # Test cases
@@ -145,11 +146,11 @@ if __name__ == "__main__":
 
     # Test 2: save_contacts_to_file and load_contacts_from_file
     print("Test 2: save and load contacts")
-    contacts = [
+    test_contacts = [
         {'name': 'Alice', 'phone': '555-0001', 'email': 'alice@email.com'},
         {'name': 'Bob', 'phone': '555-0002', 'email': 'bob@email.com'}
     ]
-    save_contacts_to_file(contacts, 'test_contacts.json')
+    save_contacts_to_file(test_contacts, 'test_contacts.json')
     loaded_contacts = load_contacts_from_file('test_contacts.json')
     print(f"Loaded {len(loaded_contacts)} contacts")
     assert len(loaded_contacts) == 2
@@ -160,9 +161,9 @@ if __name__ == "__main__":
     print("Test 3: append_contact_to_file")
     new_contact = {'name': 'Charlie', 'phone': '555-0003', 'email': 'charlie@email.com'}
     append_contact_to_file(new_contact, 'test_contacts.json')
-    contacts = load_contacts_from_file('test_contacts.json')
-    print(f"After append: {len(contacts)} contacts")
-    assert len(contacts) == 3
+    updated_contacts = load_contacts_from_file('test_contacts.json')
+    print(f"After append: {len(updated_contacts)} contacts")
+    assert len(updated_contacts) == 3
     print("✓ Passed\n")
 
     # Test 4: backup_file
@@ -205,7 +206,6 @@ if __name__ == "__main__":
 
     # Cleanup
     print("Cleaning up test files...")
-    import os
     for file in ['test_data.json', 'test_contacts.json', 'test_contacts_backup.json',
                  'list1.json', 'list2.json', 'merged.json']:
         if os.path.exists(file):

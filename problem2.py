@@ -91,12 +91,12 @@ def calculate_grades_average(students):
     return averages
 
 
-def nested_dict_access(data, keys):
+def nested_dict_access(dictionary, keys):
     """
     Access a nested dictionary using a list of keys.
     Return None if any key doesn't exist.
     """
-    current = data
+    current = dictionary
     for key in keys:
         if not isinstance(current, dict) or key not in current:
             return None
